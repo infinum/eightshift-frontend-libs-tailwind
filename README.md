@@ -326,6 +326,16 @@ Empty stylesheets are valid and retain their manifest entries; missing styleshee
 and missing or empty JavaScript entries still fail packaging.
 Its `omit` option cannot remove a JavaScript entry targeted by a generated bootstrap.
 
+### Frontend helper imports
+
+The Bun frontend build automatically routes named imports from the legacy `/scripts` barrel to the browser-safe entry point when the declaration imports only `checkAttr` and/or `tailwindClasses`. This applies to JavaScript and JSX in the `frontend` entry and its lazy chunks; no theme source changes are needed for those imports. Mixed, namespace, and dynamic imports are left unchanged. You can also import the helpers explicitly:
+
+```js
+import { checkAttr, tailwindClasses } from '@eightshift/frontend-libs-tailwind/scripts/frontend';
+```
+
+This entry point exports only these two helpers. The legacy `/scripts` barrel and existing editor and admin imports are unchanged, but the mixed barrel can pull editor dependencies into frontend bundles. If the build warns that the emitted frontend asset depends on `wp-block-editor`, switch these helpers to `/scripts/frontend` and move any remaining editor-only imports out of the frontend graph. The warning does not fail the build or change its asset dependencies.
+
 ### Optimizing package imports
 
 `optimizeImports` is an array of package names passed to Bun's [barrel import optimization](https://bun.com/docs/bundler#optimizeimports) for frontend, editor (including lazy chunks), and admin JavaScript. It also applies in watch and source-map builds, but not to SSR or CSS processing. The conventional theme build defaults to `['@eightshift/ui-components']`. Supply an array to replace the default, or `[]` to disable the preset's explicit optimization:
