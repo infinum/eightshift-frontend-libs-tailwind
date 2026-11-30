@@ -6,6 +6,17 @@ This projects adheres to [Semantic Versioning](https://semver.org/) and [Keep a 
 
 ---
 
+## [4.0.3]
+
+### Fixed
+
+- Frontend builds automatically route legacy named imports of `checkAttr` and `tailwindClasses` to browser-safe implementations when no other exports are imported in the same declaration. This also applies to lazy chunks and does not require theme import changes.
+
+### Added
+
+- A `scripts/frontend` entry point for explicitly importing `checkAttr` and `tailwindClasses`.
+- A non-failing build warning when emitted frontend assets still depend on `wp-block-editor`.
+
 ## [4.0.2]
 
 ### Fixed
@@ -448,6 +459,7 @@ Co-authored with @piqusy
 
 - Initial release.
 
+[4.0.3]: https://github.com/infinum/eightshift-frontend-libs-tailwind/compare/4.0.2...4.0.3
 [4.0.2]: https://github.com/infinum/eightshift-frontend-libs-tailwind/compare/4.0.1...4.0.2
 [4.0.1]: https://github.com/infinum/eightshift-frontend-libs-tailwind/compare/4.0.0...4.0.1
 [4.0.0]: https://github.com/infinum/eightshift-frontend-libs-tailwind/compare/3.5.1...4.0.0
