@@ -14,6 +14,7 @@ This projects adheres to [Semantic Versioning](https://semver.org/) and [Keep a 
 
 ### Added
 
+- Opt-in Server-Sent Events transport for hot watch updates.
 - A `scripts/frontend` entry point for explicitly importing `checkAttr` and `tailwindClasses`.
 - A non-failing build warning when emitted frontend assets still depend on `wp-block-editor`.
 
