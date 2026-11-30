@@ -1,4 +1,5 @@
 import { browserWatch } from './browser-watch-cache.mjs';
+import { transformFrontendImports } from './frontend-imports.mjs';
 import { lazyComponentPlugins } from './lazy-component.mjs';
 import { createHash, randomUUID } from 'node:crypto';
 import { lstat, mkdir, readFile, readdir, rename, rmdir, unlink, writeFile } from 'node:fs/promises';
@@ -323,7 +324,7 @@ export async function build({ root = process.cwd(), outdir, entries, wpRoot, wor
 				entrypoints: [resolve(root, entry)],
 				outdir: directory,
 				write: true,
-				plugins: lazyComponentPlugins([...(watchBundles ? [watchBundles.observer] : []), ...(buildOptions.plugins ?? []), ...(wp ? [wp.plugin] : [])], { sourcemap: buildOptions.sourcemap }),
+				plugins: lazyComponentPlugins([...(watchBundles ? [watchBundles.observer] : []), ...(buildOptions.plugins ?? []), ...(wp ? [wp.plugin] : [])], { sourcemap: buildOptions.sourcemap, transformSource: name === 'frontend' ? transformFrontendImports : undefined }),
 			});
 
 			if (!result.success) {
@@ -370,6 +371,12 @@ export async function build({ root = process.cwd(), outdir, entries, wpRoot, wor
 			await writeFile(join(directory, `${name}.asset.json`), `${JSON.stringify(metadata, null, 2)}\n`);
 			manifest[name] = { entry: `${name}/${relative(directory, output[0].path).replaceAll('\\', '/')}`, styles: files.filter(({ path }) => path.endsWith('.css')).map(({ path }) => `${name}/${path}`), ...metadata };
 			await watchBundles?.capture(name, directory, manifest[name], result, files, resolve(root, entry), entryPublicPaths[name]);
+		}
+
+		if (editor?.entry !== 'frontend' && Object.hasOwn(manifest, 'frontend') && manifest.frontend.dependencies.includes('wp-block-editor')) {
+			console.warn(
+				'The frontend asset depends on wp-block-editor. Check the frontend entry and its lazy chunks for editor-only imports. If a legacy /scripts import mixes browser helpers with other exports, import checkAttr and tailwindClasses separately from @eightshift/frontend-libs-tailwind/scripts/frontend.',
+			);
 		}
 
 		await inspectTree(stage);

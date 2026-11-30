@@ -14,6 +14,7 @@ import { editorWorkerPlugin } from './media.mjs';
 import { allowPureJsxGrouping } from './plugin-capabilities.mjs';
 import { processCss } from './css.mjs';
 import { sourceSnapshot, quickCss, outputStamp, importSignature } from './watch-css.mjs';
+import { startHotEvents } from './hot-events.mjs';
 import { classify, hotMarker, hotScript } from './hot-watch.mjs';
 import { createTextAnalyzer, textPlugin } from './hot-text.mjs';
 import { refreshMarker, refreshScript } from './auto-refresh.mjs';
@@ -239,6 +240,10 @@ export function defineThemeBuild(options = {}) {
 		Object.keys(watch).every((key) => ['hotUpdates', 'debounce', 'sources', 'autoRefresh'].includes(key));
 	const hotKey = `eightshift:hot:${publicPath}`;
 	let hot;
+	let hotEvents;
+	const transport = process.env.EIGHTSHIFT_HOT_TRANSPORT;
+	const polling = transport === undefined || transport === 'poll';
+	let warnedImplicitPolling = false;
 	const writeMarker = async (data) => {
 		const target = resolve(root, 'public', hotMarker),
 			pending = target + '.' + randomUUID();
@@ -246,6 +251,7 @@ export function defineThemeBuild(options = {}) {
 		try {
 			await writeFile(pending, data, { flag: 'wx' });
 			await rename(pending, target);
+			hotEvents?.publish();
 		} finally {
 			await unlink(pending).catch((e) => {
 				if (e.code !== 'ENOENT') {
@@ -799,7 +805,7 @@ export function defineThemeBuild(options = {}) {
 				style: `css/${name}.css`,
 				dependencies: entry.dependencies,
 				...(script && { script }),
-				...(watch.hotUpdates && hot && { scriptSuffix: hotScript(publicPath, hot.version, hotKey) }),
+				...(watch.hotUpdates && hot && { scriptSuffix: hotScript(publicPath, hot.version, hotKey, polling) }),
 				...(refreshToken && { scriptSuffix: refreshScript(publicPath, refreshToken) }),
 				...(entry.format === 'module' ? { format: entry.format, readiness: entry.readiness } : {}),
 			};
@@ -946,6 +952,7 @@ export function defineThemeBuild(options = {}) {
 
 			if (reused) {
 				watchSession.delete(browserWatch);
+				hotEvents?.publish();
 			}
 
 			return reused;
@@ -974,6 +981,66 @@ export function defineThemeBuild(options = {}) {
 	if (watch === false) {
 		definition.watch = () => {
 			throw new Error('Watching is disabled');
+		};
+	} else if (watch.hotUpdates) {
+		const startWatch = definition.watch;
+		definition.watch = (options) => {
+			if (polling) {
+				const watcher = startWatch(options);
+
+				if (transport === undefined && !warnedImplicitPolling) {
+					warnedImplicitPolling = true;
+					console.warn('Hot watch defaults to deprecated polling. Set EIGHTSHIFT_HOT_TRANSPORT=sse with a local HTTPS proxy, or explicitly select poll. See the README.');
+				}
+
+				return watcher;
+			}
+
+			if (transport !== 'sse') {
+				throw new Error('Hot watch requires EIGHTSHIFT_HOT_TRANSPORT=sse with a local HTTPS proxy, or poll for the deprecated fallback. See the README.');
+			}
+
+			if (hotEvents) {
+				throw new Error('Hot watch is already running');
+			}
+
+			const port = Number(process.env.EIGHTSHIFT_HOT_PORT ?? 35729);
+
+			if (!Number.isInteger(port) || port < 1 || port > 65535) {
+				throw new Error('EIGHTSHIFT_HOT_PORT must be an integer from 1 to 65535');
+			}
+
+			const events = startHotEvents(port);
+			hotEvents = events;
+
+			try {
+				const watcher = startWatch(options);
+
+				const closed = watcher.closed.then(async () => {
+					try {
+						await events.stop();
+					} finally {
+						hotEvents = undefined;
+					}
+				});
+				void closed.catch(console.error);
+
+				return {
+					closed,
+					stop: async () => {
+						try {
+							await watcher.stop();
+						} finally {
+							await closed;
+						}
+					},
+				};
+			} catch (error) {
+				hotEvents = undefined;
+				void events.stop();
+
+				throw error;
+			}
 		};
 	}
 

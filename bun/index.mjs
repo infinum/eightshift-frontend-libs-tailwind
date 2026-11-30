@@ -169,12 +169,9 @@ export function defineBuild({ root = process.cwd(), preset, ssr, publish, watch 
 				},
 			});
 
-			return {
-				stop: async () => {
-					await watcher.stop();
-					watchSession.clear();
-				},
-			};
+			const closed = watcher.closed.then(() => watchSession.clear());
+
+			return { stop: watcher.stop, closed };
 		},
 	};
 }

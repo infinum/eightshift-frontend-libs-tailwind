@@ -98,7 +98,27 @@ Ordinary `defineThemeBuild` watch can publish a single changed CSS input without
 
 For opt-in **full-page refresh**, set `watch: { autoRefresh: true }` in `defineThemeBuild` and run `bun start`. Once the initial watch build is ready, load the page once. The top-level theme script polls a same-origin build marker once per second. Only successful watch publication signals a new build; no WebSocket, Bun patch, PHP change or extra port is required. In wp-admin, refresh waits for a clean, non-saving editor and no dirty entity records; unknown editor state leaves the page alone. Preview changes on the frontend with care: ordinary frontend form state is not protected. This requires default publication. It does not shorten builds, provide HMR or preserve component state. Use a normal production build before deployment to remove the marker and polling code.
 
-For watch-only **hot updates** use `watch: { hotUpdates: true }` instead. Both options default to off and cannot be enabled together. Load the page after the initial watch publication. Eligible text-only saves preview after watch debounce and a marker poll (125 ms between polls in visible tabs, slower when hidden). The serialized full build still catches disk up. Preview and build share editor-label JSX analysis: each load rereads the file and reuses analysis only for the same relative path and exact source text in the current or last published watch build. Rapid edits during a build wait for the next coalesced batch; mixed batches and atomic-save renames do not speculate. Failed or expired previews revert to the published text. Hot updates default to a 35 ms debounce; an explicit `watch.debounce` wins. Other updates wait for a successful publication; this is not Bun's native fast server or React Fast Refresh. The client stages conventional manifest-linked stylesheets before replacing the old links, including in the same-origin editor canvas. Unsupported style representations require manual refresh.
+For watch-only **hot updates** use `watch: { hotUpdates: true }` instead. Both options default to off and cannot be enabled together. Load the page after the initial watch publication. Eligible text-only saves preview after watch debounce via the event stream. The serialized full build still catches disk up. Preview and build share editor-label JSX analysis: each load rereads the file and reuses analysis only for the same relative path and exact source text in the current or last published watch build. Rapid edits during a build wait for the next coalesced batch; mixed batches and atomic-save renames do not speculate. Failed or expired previews revert to the published text. Hot updates default to a 35 ms debounce; an explicit `watch.debounce` wins. Other updates wait for a successful publication; this is not Bun's native fast server or React Fast Refresh. The client stages conventional manifest-linked stylesheets before replacing the old links, including in the same-origin editor canvas. Unsupported style representations require manual refresh.
+
+#### Configure hot watch
+
+With `watch.hotUpdates` enabled, hot watch uses deprecated polling by default and logs a warning unless you explicitly select a transport. For same-origin SSE, add this route to your **local HTTPS WordPress** nginx server block, then run `EIGHTSHIFT_HOT_TRANSPORT=sse bun start`:
+
+```nginx
+location = /__eightshift/hot-events {
+    proxy_pass http://127.0.0.1:35729;
+    proxy_http_version 1.1;
+    proxy_set_header Connection "";
+    proxy_buffering off;
+    proxy_cache off;
+    gzip off;
+    proxy_read_timeout 60s;
+}
+```
+
+Keep the route local-only. If you set `EIGHTSHIFT_HOT_PORT`, use the same port in the proxy. Verify with `curl -N https://your-site.test/__eightshift/hot-events`: `: connected` should arrive immediately. Load or reload the page after the watcher starts. After a successful marker read, an idle tab should show one open stream and no repeating marker requests. If the initial connection fails, fix the route and reload; previously connected streams can reconnect automatically.
+
+Without a proxy, use `EIGHTSHIFT_HOT_TRANSPORT=poll bun start` for the deprecated polling fallback, or turn off `watch.hotUpdates` for ordinary watch builds. SSE never falls back to polling automatically. If an update notification arrives while the marker is unavailable, the browser retries the marker read with a delay capped at 1.5 seconds until the marker is available or the stream is permanently closed.
 
 In conventional hot watch, a named, non-structural edit to a known editor component can also reuse CSS compilation during full publication. Each surface checks its current scan candidates and stylesheet dependencies; reused entries restore their referenced assets into the new staging directory. Entry and imported stylesheets are stamped before they are read, so a save during compilation invalidates the cached CSS on the next build. Production builds do not use this cache. Browser bundle reuse also requires verified source dependencies and emitted JS imports that resolve to captured chunks. A computed or unresolved import, or an untracked compiler/plugin input, keeps that surface on the full build. Use `--verbose` to see why a surface rebuilt.
 
@@ -325,6 +345,16 @@ release directory as its input, preserving relative asset and `@import` URLs.
 Empty stylesheets are valid and retain their manifest entries; missing stylesheets
 and missing or empty JavaScript entries still fail packaging.
 Its `omit` option cannot remove a JavaScript entry targeted by a generated bootstrap.
+
+### Frontend helper imports
+
+The Bun frontend build automatically routes named imports from the legacy `/scripts` barrel to the browser-safe entry point when the declaration imports only `checkAttr` and/or `tailwindClasses`. This applies to JavaScript and JSX in the `frontend` entry and its lazy chunks; no theme source changes are needed for those imports. Mixed, namespace, and dynamic imports are left unchanged. You can also import the helpers explicitly:
+
+```js
+import { checkAttr, tailwindClasses } from '@eightshift/frontend-libs-tailwind/scripts/frontend';
+```
+
+This entry point exports only these two helpers. The legacy `/scripts` barrel and existing editor and admin imports are unchanged, but the mixed barrel can pull editor dependencies into frontend bundles. If the build warns that the emitted frontend asset depends on `wp-block-editor`, switch these helpers to `/scripts/frontend` and move any remaining editor-only imports out of the frontend graph. The warning does not fail the build or change its asset dependencies.
 
 ### Optimizing package imports
 
