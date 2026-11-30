@@ -203,6 +203,7 @@ export function watchBuild({ projectDir, sources, ignored = [], ignore = () => f
 		}, debounce);
 	};
 
+	const { promise: closed, resolve: resolveClosed } = Promise.withResolvers();
 	const stop = async () => {
 		if (!stopped) {
 			stopped = true;
@@ -216,7 +217,11 @@ export function watchBuild({ projectDir, sources, ignored = [], ignore = () => f
 			watchers.clear();
 		}
 
-		await running;
+		try {
+			await running;
+		} finally {
+			resolveClosed();
+		}
 	};
 
 	const onEvent = (path, { structural = false, unknown = true } = {}) => {
@@ -469,5 +474,5 @@ export function watchBuild({ projectDir, sources, ignored = [], ignore = () => f
 		run();
 	}
 
-	return { stop };
+	return { stop, closed };
 }

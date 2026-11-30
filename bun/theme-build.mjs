@@ -1008,15 +1008,22 @@ export function defineThemeBuild(options = {}) {
 			try {
 				const watcher = startWatch(options);
 
+				const closed = watcher.closed.then(async () => {
+					try {
+						await events.stop();
+					} finally {
+						hotEvents = undefined;
+					}
+				});
+				void closed.catch(console.error);
+
 				return {
+					closed,
 					stop: async () => {
 						try {
 							await watcher.stop();
 						} finally {
-							if (hotEvents === events) {
-								hotEvents = undefined;
-								await events.stop();
-							}
+							await closed;
 						}
 					},
 				};

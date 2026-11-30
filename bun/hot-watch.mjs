@@ -300,24 +300,23 @@ function hotClient(prefix, marker, version, key, eventsPath) {
 
 		running = true;
 
+		let delay = 125;
+
 		while (pending) {
 			pending = false;
-
-			let result = await readMarker();
-
-			for (const delay of [125, 500, 1500]) {
-				if (result !== null || pending) {
-					break;
-				}
-
-				await new Promise((resolve) => setTimeout(resolve, delay));
-				pending = false;
-				result = await readMarker();
-			}
+			const result = await readMarker();
 
 			if (result === false) {
 				stream.close();
 				break;
+			}
+
+			if (result === null) {
+				await new Promise((resolve) => setTimeout(resolve, delay));
+				delay = Math.min(delay * 4, 1500);
+				pending = true;
+			} else {
+				delay = 125;
 			}
 		}
 
