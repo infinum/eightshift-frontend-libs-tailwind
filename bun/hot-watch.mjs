@@ -226,6 +226,10 @@ function hotClient(prefix, marker, version, key, eventsPath) {
 			/* Publication in progress. */
 		}
 
+		if (eventsPath && !next) {
+			return null;
+		}
+
 		const preview = next?.preview;
 
 		if (overlay && (next?.version !== version || overlay.id !== preview?.id || !(preview.expires > Date.now()))) {
@@ -299,7 +303,19 @@ function hotClient(prefix, marker, version, key, eventsPath) {
 		while (pending) {
 			pending = false;
 
-			if (!(await readMarker())) {
+			let result = await readMarker();
+
+			for (const delay of [125, 500, 1500]) {
+				if (result !== null || pending) {
+					break;
+				}
+
+				await new Promise((resolve) => setTimeout(resolve, delay));
+				pending = false;
+				result = await readMarker();
+			}
+
+			if (result === false) {
 				stream.close();
 				break;
 			}
