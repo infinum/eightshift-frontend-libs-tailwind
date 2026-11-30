@@ -1,3 +1,5 @@
+import { hotEventsPath } from './hot-events.mjs';
+
 export const hotMarker = 'eightshift-watch-hot.json';
 
 export function classify(previous, next, changes) {
@@ -45,18 +47,18 @@ export function classify(previous, next, changes) {
 }
 
 // Serialized into watch entry wrappers; no imports or evaluation of updated JS.
-function hotClient(prefix, marker, version, key) {
+function hotClient(prefix, marker, version, key, eventsPath) {
 	if (window !== window.top) {
 		return;
 	}
 
 	const state = (globalThis[key] ??= { values: new Map(), events: new EventTarget() });
 
-	if (state.polling) {
+	if (state.watching) {
 		return;
 	}
 
-	state.polling = true;
+	state.watching = true;
 	const requireRefresh = () => {
 		const message = 'Theme build changed. Save your work before refreshing.';
 		const refresh = () => window.location.reload();
@@ -199,17 +201,19 @@ function hotClient(prefix, marker, version, key) {
 	};
 
 	let overlay;
+	let expiry;
 	const rollback = () => {
 		if (!overlay) {
 			return;
 		}
 
+		clearTimeout(expiry);
 		state.values = overlay.committed;
 		overlay = undefined;
 		state.events.dispatchEvent(new Event('text'));
 	};
 
-	const poll = async () => {
+	const readMarker = async () => {
 		let next;
 
 		try {
@@ -246,7 +250,7 @@ function hotClient(prefix, marker, version, key) {
 			} catch {
 				requireRefresh();
 
-				return;
+				return false;
 			}
 		}
 
@@ -256,15 +260,65 @@ function hotClient(prefix, marker, version, key) {
 
 			try {
 				await apply({ styles: [], text: preview.text });
+
+				if (eventsPath) {
+					expiry = setTimeout(rollback, Math.max(0, preview.expires - Date.now()));
+				}
 			} catch {
 				rollback();
 			}
 		}
 
-		setTimeout(poll, document.hidden ? 1500 : 125);
+		return true;
 	};
 
-	setTimeout(poll, document.hidden ? 1500 : 125);
+	if (!eventsPath) {
+		const poll = async () => {
+			if (await readMarker()) {
+				setTimeout(poll, document.hidden ? 1500 : 125);
+			}
+		};
+
+		setTimeout(poll, document.hidden ? 1500 : 125);
+
+		return;
+	}
+
+	const stream = new EventSource(eventsPath);
+	let running = false,
+		pending = false;
+	const sync = async () => {
+		pending = true;
+
+		if (running) {
+			return;
+		}
+
+		running = true;
+
+		while (pending) {
+			pending = false;
+
+			if (!(await readMarker())) {
+				stream.close();
+				break;
+			}
+		}
+
+		running = false;
+	};
+
+	let connected = false;
+	stream.addEventListener('open', () => {
+		connected = true;
+		void sync();
+	});
+	stream.addEventListener('error', () => {
+		if (!connected) {
+			stream.close();
+		}
+	});
+	stream.addEventListener('message', sync);
 }
 
-export const hotScript = (prefix, version, key) => `;(${hotClient.toString()})(${[prefix, hotMarker, version, key].map((x) => JSON.stringify(x)).join(',')});\n`;
+export const hotScript = (prefix, version, key, polling) => `;(${hotClient.toString()})(${[prefix, hotMarker, version, key, polling ? null : hotEventsPath].map((x) => JSON.stringify(x)).join(',')});\n`;
