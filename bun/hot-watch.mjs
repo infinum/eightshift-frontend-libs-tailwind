@@ -302,7 +302,7 @@ function hotClient(prefix, marker, version, key, eventsPath) {
 
 		let delay = 125;
 
-		while (pending) {
+		while (pending && stream.readyState !== EventSource.CLOSED) {
 			pending = false;
 			const result = await readMarker();
 

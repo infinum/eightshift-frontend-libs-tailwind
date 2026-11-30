@@ -102,7 +102,7 @@ For watch-only **hot updates** use `watch: { hotUpdates: true }` instead. Both o
 
 #### Configure hot watch
 
-With `watch.hotUpdates` enabled, hot watch requires an explicit transport. For same-origin SSE, add this route to your **local HTTPS WordPress** nginx server block, then run `EIGHTSHIFT_HOT_TRANSPORT=sse bun start`:
+With `watch.hotUpdates` enabled, hot watch uses deprecated polling by default and logs a warning unless you explicitly select a transport. For same-origin SSE, add this route to your **local HTTPS WordPress** nginx server block, then run `EIGHTSHIFT_HOT_TRANSPORT=sse bun start`:
 
 ```nginx
 location = /__eightshift/hot-events {
@@ -116,9 +116,9 @@ location = /__eightshift/hot-events {
 }
 ```
 
-Keep the route local-only. If you set `EIGHTSHIFT_HOT_PORT`, use the same port in the proxy. Verify with `curl -N https://your-site.test/__eightshift/hot-events`: `: connected` should arrive immediately. Load or reload the page after the watcher starts. An idle tab should show one open stream and no repeating marker requests. If the initial connection fails, fix the route and reload; previously connected streams can reconnect automatically.
+Keep the route local-only. If you set `EIGHTSHIFT_HOT_PORT`, use the same port in the proxy. Verify with `curl -N https://your-site.test/__eightshift/hot-events`: `: connected` should arrive immediately. Load or reload the page after the watcher starts. After a successful marker read, an idle tab should show one open stream and no repeating marker requests. If the initial connection fails, fix the route and reload; previously connected streams can reconnect automatically.
 
-Without a proxy, use `EIGHTSHIFT_HOT_TRANSPORT=poll bun start` for the deprecated polling fallback, or turn off `watch.hotUpdates` for ordinary watch builds. SSE never falls back to polling automatically. If an update notification arrives while the marker is unavailable, the browser retries the marker read with a delay capped at 1.5 seconds.
+Without a proxy, use `EIGHTSHIFT_HOT_TRANSPORT=poll bun start` for the deprecated polling fallback, or turn off `watch.hotUpdates` for ordinary watch builds. SSE never falls back to polling automatically. If an update notification arrives while the marker is unavailable, the browser retries the marker read with a delay capped at 1.5 seconds until the marker is available or the stream is permanently closed.
 
 In conventional hot watch, a named, non-structural edit to a known editor component can also reuse CSS compilation during full publication. Each surface checks its current scan candidates and stylesheet dependencies; reused entries restore their referenced assets into the new staging directory. Entry and imported stylesheets are stamped before they are read, so a save during compilation invalidates the cached CSS on the next build. Production builds do not use this cache. Browser bundle reuse also requires verified source dependencies and emitted JS imports that resolve to captured chunks. A computed or unresolved import, or an untracked compiler/plugin input, keeps that surface on the full build. Use `--verbose` to see why a surface rebuilt.
 

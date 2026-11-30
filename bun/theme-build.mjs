@@ -242,7 +242,8 @@ export function defineThemeBuild(options = {}) {
 	let hot;
 	let hotEvents;
 	const transport = process.env.EIGHTSHIFT_HOT_TRANSPORT;
-	const polling = transport === 'poll';
+	const polling = transport === undefined || transport === 'poll';
+	let warnedImplicitPolling = false;
 	const writeMarker = async (data) => {
 		const target = resolve(root, 'public', hotMarker),
 			pending = target + '.' + randomUUID();
@@ -985,7 +986,14 @@ export function defineThemeBuild(options = {}) {
 		const startWatch = definition.watch;
 		definition.watch = (options) => {
 			if (polling) {
-				return startWatch(options);
+				const watcher = startWatch(options);
+
+				if (transport === undefined && !warnedImplicitPolling) {
+					warnedImplicitPolling = true;
+					console.warn('Hot watch defaults to deprecated polling. Set EIGHTSHIFT_HOT_TRANSPORT=sse with a local HTTPS proxy, or explicitly select poll. See the README.');
+				}
+
+				return watcher;
 			}
 
 			if (transport !== 'sse') {

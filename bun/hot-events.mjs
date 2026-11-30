@@ -14,16 +14,19 @@ export function startHotEvents(port) {
 			let client;
 
 			return new Response(
-				new ReadableStream({
-					start(controller) {
-						client = controller;
-						clients.add(client);
-						client.enqueue(': connected\n\n');
+				new ReadableStream(
+					{
+						start(controller) {
+							client = controller;
+							clients.add(client);
+							client.enqueue(': connected\n\n');
+						},
+						cancel() {
+							clients.delete(client);
+						},
 					},
-					cancel() {
-						clients.delete(client);
-					},
-				}),
+					{ highWaterMark: 8 },
+				),
 				{ headers: { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache, no-transform', 'X-Accel-Buffering': 'no' } },
 			);
 		},
