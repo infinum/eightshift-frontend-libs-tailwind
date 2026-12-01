@@ -20,7 +20,6 @@
         "eslint-plugin-unused-imports": "^4.4.1",
         "glob": "^13.0.6",
         "globals": "^17.13.0",
-        "husky": "^9.1.7",
         "lightningcss": "^1.33.0",
         "oxlint": "^1.89.0",
         "postcss": "^8.5.30",
@@ -31,6 +30,7 @@
       },
       "devDependencies": {
         "@eightshift/ui-components": "9.0.0-beta.1",
+        "husky": "^9.1.7",
         "lint-staged": "^17.6.0",
       },
       "peerDependencies": {

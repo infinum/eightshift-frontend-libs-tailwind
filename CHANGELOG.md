@@ -6,6 +6,10 @@ This projects adheres to [Semantic Versioning](https://semver.org/) and [Keep a 
 
 ---
 
+## [5.0.0-beta.2]
+
+- Prefer the UI Components Smart Image worker manifest and support both legacy and minified v9 worker URLs for older builds.
+
 ## [5.0.0-beta.1]
 
 See the [4.x to 5.x migration guide](docs/migrations/v4-to-v5.md) for upgrade steps.
