@@ -41,6 +41,7 @@ export const ManageFileButton = (props) => {
 		compact = false,
 
 		buttonProps,
+		buttonComponent: PickerButton = Button,
 
 		hidden,
 	} = props;
@@ -129,13 +130,13 @@ export const ManageFileButton = (props) => {
 				title={modalTitle}
 				mode={type === 'upload' ? 'upload' : 'browse'}
 				render={({ open }) => (
-					<Button
+					<PickerButton
 						onPress={open}
 						icon={compact && buttonIcon}
 						{...buttonProps}
 					>
 						{!compact && buttonLabel}
-					</Button>
+					</PickerButton>
 				)}
 			/>
 		</MediaUploadCheck>
@@ -191,9 +192,8 @@ export const FileSelector = (props) => {
 	};
 
 	return (
-		<FilePickerShell
+		<FilePickerShell.File
 			icon={fileIcons[kind]}
-			fileName={fileName}
 			url={fileName}
 			noUrlContent={
 				<>
@@ -222,6 +222,6 @@ export const FileSelector = (props) => {
 			>
 				{__('Remove', 'eightshift-frontend-libs-tailwind')}
 			</Button>
-		</FilePickerShell>
+		</FilePickerShell.File>
 	);
 };

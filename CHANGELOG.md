@@ -6,6 +6,20 @@ This projects adheres to [Semantic Versioning](https://semver.org/) and [Keep a 
 
 ---
 
+## [5.0.0-beta.1]
+
+See the [4.x to 5.x migration guide](docs/migrations/v4-to-v5.md) for upgrade steps.
+
+### Changed
+
+- **Breaking:** Require Eightshift UI Components 9.x (including `9.0.0-beta.1`). Upgrade from 8.x and replace imports of `@eightshift/ui-components/styles-no-fonts` with `@eightshift/ui-components/styles`.
+- Settings headers and file and image pickers use the corresponding UI Components 9 APIs.
+
+### Removed
+
+- **Breaking:** `GutenbergBlock` no longer wraps inspector options in a panel or accepts `noOptionsContainer`. Options components own their layout and headings.
+- **Breaking:** Removed `PickerPlaceholder` and `LinkSectionEditor`. Use theme-local components instead.
+
 ## [4.1.0]
 
 ### Deprecated
@@ -464,6 +478,7 @@ Co-authored with @piqusy
 
 - Initial release.
 
+[5.0.0-beta.1]: https://github.com/infinum/eightshift-frontend-libs-tailwind/compare/4.1.0...5.0.0-beta.1
 [4.1.0]: https://github.com/infinum/eightshift-frontend-libs-tailwind/compare/4.0.2...4.1.0
 [4.0.2]: https://github.com/infinum/eightshift-frontend-libs-tailwind/compare/4.0.1...4.0.2
 [4.0.1]: https://github.com/infinum/eightshift-frontend-libs-tailwind/compare/4.0.0...4.0.1

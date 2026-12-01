@@ -1,6 +1,6 @@
 {
 	"name": "@eightshift/frontend-libs-tailwind",
-	"version": "4.1.0",
+	"version": "5.0.0-beta.1",
 	"description": "A framework for creating modern Gutenberg themes with styling provided by Tailwind CSS.",
 	"author": {
 		"name": "Eightshift team",
@@ -67,10 +67,10 @@
 	},
 	"devDependencies": {
 		"lint-staged": "^17.6.0",
-		"@eightshift/ui-components": "8.5.0-beta.1"
+		"@eightshift/ui-components": "9.0.0-beta.1"
 	},
 	"peerDependencies": {
-		"@eightshift/ui-components": "^8.0.0 || 8.5.0-beta.1"
+		"@eightshift/ui-components": "^9.0.0 || 9.0.0-beta.1"
 	},
 	"engines": {
 		"bun": ">=1.4.4"

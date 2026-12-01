@@ -1,7 +1,6 @@
 import { dispatch } from '@wordpress/data';
 import { InspectorControls, BlockControls } from '@wordpress/block-editor';
-import { ContainerPanel, PortalProvider } from '@eightshift/ui-components';
-import { upperFirst } from '@eightshift/ui-components/utilities';
+import { PortalProvider } from '@eightshift/ui-components';
 
 /**
  * Given a block's client ID and an attribute key, locks post saving in Gutenberg.
@@ -91,8 +90,6 @@ export const lockIfUndefined = (blockClientId, attributeKey, value) => {
  * @param {JSX.Element?} [props.toolbarPortalElement] - Portal override element to use for toolbar. Set to `false` to disable.
  * @param {JSX.Element?} [props.editorPortalElement] - Portal override element to use for editor view. Set to `false` to disable.
  * @param {JSX.Element?} [props.optionsPortalElement] - Portal override element to use for options view. Set to `false` to disable.
- * @param {boolean} [props.noOptionsContainer] - If `true`, the options component will not be wrapped in a container.
- * @param {string} props.title - Block name. Will fall back to a name generated from the `blockName` attribute.
  *
  * @returns {JSX.Element} The GutenbergBlock component.
  *
@@ -112,11 +109,9 @@ export const GutenbergBlock = (props) => {
 		options: OptionsComponent,
 		toolbar: ToolbarComponent,
 		editor: EditorComponent,
-		noOptionsContainer = false,
 		toolbarPortalElement = document.querySelector('.block-editor-iframe__scale-container > iframe')?.contentWindow?.document?.body,
 		editorPortalElement = document.querySelector('.block-editor-iframe__scale-container > iframe')?.contentWindow?.document?.body,
 		optionsPortalElement = document?.body,
-		title,
 	} = props;
 
 	return (
@@ -124,24 +119,14 @@ export const GutenbergBlock = (props) => {
 			{OptionsComponent && optionsPortalElement && (
 				<PortalProvider portalElement={optionsPortalElement}>
 					<InspectorControls>
-						{!noOptionsContainer && (
-							<ContainerPanel title={title ?? upperFirst(props?.attributes?.blockName)}>
-								<OptionsComponent {...props} />
-							</ContainerPanel>
-						)}
-						{noOptionsContainer && <OptionsComponent {...props} />}
+						<OptionsComponent {...props} />
 					</InspectorControls>
 				</PortalProvider>
 			)}
 
 			{OptionsComponent && !optionsPortalElement && (
 				<InspectorControls>
-					{!noOptionsContainer && (
-						<ContainerPanel title={title ?? upperFirst(props?.attributes?.blockName)}>
-							<OptionsComponent {...props} />
-						</ContainerPanel>
-					)}
-					{noOptionsContainer && <OptionsComponent {...props} />}
+					<OptionsComponent {...props} />
 				</InspectorControls>
 			)}
 
