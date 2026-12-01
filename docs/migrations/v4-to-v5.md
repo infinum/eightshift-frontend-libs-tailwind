@@ -2,12 +2,12 @@
 
 ## Upgrade both packages
 
-Frontend Libs Tailwind 5.x requires Eightshift UI Components 9.x. UI Components 8.x is no longer supported. For the beta, update both packages in your theme's `package.json` and run `bun install` from the theme directory:
+Frontend Libs Tailwind 5.x requires Eightshift UI Components 9.x. UI Components 8.x is no longer supported. Update both packages in your theme's `package.json` and run `bun install` from the theme directory:
 
-| Package | Beta version |
+| Package | Version |
 | --- | --- |
-| `@eightshift/frontend-libs-tailwind` | `5.0.0-beta.1` |
-| `@eightshift/ui-components` | `9.0.0-beta.1` |
+| `@eightshift/frontend-libs-tailwind` | `5.0.0` |
+| `@eightshift/ui-components` | `9.0.0` |
 
 If you are upgrading from 3.x, follow the [Bun build migration](../../README.md#bun-build-migration) as well.
 

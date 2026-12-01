@@ -32,23 +32,30 @@ export function editorWorkerPlugin({ setEditorWorker, getEditorWorker, scriptUrl
 				let source;
 				let pattern;
 				let worker;
+
 				if (factory) {
 					const dist = resolve(dirname(path), '../..');
 					const manifest = JSON.parse(await readFile(resolve(dist, 'smart-image-worker-manifest.json'), 'utf8'));
+
 					if (manifest?.version !== 1 || typeof manifest.worker !== 'string' || !/^\.\/assets\/image-analysis-worker-[\w-]+\.js$/.test(manifest.worker)) {
 						throw new Error(`Invalid smart-image worker manifest in ${dist}`);
 					}
+
 					worker = resolve(dist, manifest.worker);
 				} else {
 					source = await readFile(path, 'utf8');
+
 					if (!source.includes('image-analysis-worker-')) {
 						return;
 					}
+
 					pattern = /new URL\(\s*(?:(["'`])\1\s*\+\s*)?new URL\(\s*(["'`])(\.\.\/\.\.\/assets\/image-analysis-worker-[\w-]+\.js)\2\s*,\s*import\.meta\.url\s*\)\.href(?:\s*\+\s*(["'`])\4)?\s*,\s*(["'`])\5\s*\+\s*import\.meta\.url\s*\)/g;
 					const matches = [...source.matchAll(pattern)];
+
 					if (matches.length !== 1) {
 						throw new Error(`Unsupported smart-image worker URL in ${path}; configure media.editorWorker to override`);
 					}
+
 					worker = resolve(dirname(path), matches[0][3]);
 				}
 
@@ -66,6 +73,7 @@ export function editorWorkerPlugin({ setEditorWorker, getEditorWorker, scriptUrl
 					: `(typeof ${scriptUrlIdentifier} !== "undefined" ? new URL(${JSON.stringify(editorPath)}, ${scriptUrlIdentifier}) : (() => { throw new Error("Smart-image worker requires a publicPrefix outside the editor"); })())`;
 
 				const contents = factory ? `export const createImageAnalysisWorker = () => new Worker(${url}, { type: "module" });` : source.replace(pattern, url);
+
 				return { contents, loader: 'js', resolveDir: dirname(path) };
 			});
 		},
