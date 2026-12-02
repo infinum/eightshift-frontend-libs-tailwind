@@ -6,6 +6,26 @@ This projects adheres to [Semantic Versioning](https://semver.org/) and [Keep a 
 
 ---
 
+## [5.0.1]
+
+### Added
+
+- `BlockInserter` accepts `inserterProps` to forward and override Gutenberg inserter props.
+
+### Changed
+
+- `ServerSideRender` uses `useServerSideRender` and Eightshift UI Components for its default preview states. It requires a WordPress or Gutenberg version that exports the hook.
+- Documented the DM Mono import required for shared fonts and clarified that Allo stays local.
+
+### Fixed
+
+- Scoped the UI Components reset to Gutenberg inspector options and default overlay containers.
+- Restored the server-rendered preview frame’s padding and rounded corners, with a dashed border.
+
+### Removed
+
+- `BlockInserter` no longer supports `small`. Remove it from call sites.
+
 ## [5.0.0]
 
 See the [4.x to 5.x migration guide](docs/migrations/v4-to-v5.md) for upgrade steps.
@@ -479,6 +499,7 @@ Co-authored with @piqusy
 
 - Initial release.
 
+[5.0.1]: https://github.com/infinum/eightshift-frontend-libs-tailwind/compare/5.0.0...5.0.1
 [5.0.0]: https://github.com/infinum/eightshift-frontend-libs-tailwind/compare/4.1.0...5.0.0
 [4.1.0]: https://github.com/infinum/eightshift-frontend-libs-tailwind/compare/4.0.2...4.1.0
 [4.0.2]: https://github.com/infinum/eightshift-frontend-libs-tailwind/compare/4.0.1...4.0.2
