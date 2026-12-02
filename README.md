@@ -377,6 +377,8 @@ Bun can skip unused re-exported modules when a package is listed. The default is
 
 Set `scanExclusions: ['strauss.phar', '**/*.md']` in `defineThemeBuild` to append theme-root-relative globs to the default frontend and editor Tailwind scan exclusions in build and watch mode. Only exclude files that do not supply runtime classes. This does not change watcher sources or custom CSS callbacks.
 
+Set `adminScanFiles: ['src/Blocks/components/admin-theme-options/theme-options-styles-admin.css']` in `defineThemeBuild` to opt a discovered admin stylesheet into Tailwind source scanning. In that stylesheet, use `@import 'tailwindcss/utilities.css' source(none);` and `@source '.';` to scan only the component directory. An unprefixed utility entry does not generate `es:` utilities. Admin stylesheets not listed keep their existing behavior.
+
 Use `extraCss` to compile ordered stylesheets separately from the standard frontend, editor and admin CSS. This is useful for a library used by only one frontend component:
 
 ```js

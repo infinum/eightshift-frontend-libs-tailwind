@@ -66,6 +66,9 @@ export function defineThemeBuild(options = {}) {
 		publish,
 	} = options;
 
+	if (options.adminScanFiles !== undefined && (!Array.isArray(options.adminScanFiles) || options.adminScanFiles.some((file) => typeof file !== 'string' || !file.trim()))) {
+		throw new TypeError('adminScanFiles must be an array of non-empty stylesheet paths');
+	}
 	if (options.scanExclusions !== undefined && (!Array.isArray(options.scanExclusions) || options.scanExclusions.some((pattern) => typeof pattern !== 'string' || !pattern.trim()))) {
 		throw new TypeError('scanExclusions must be an array of non-empty glob strings');
 	}
@@ -236,7 +239,7 @@ export function defineThemeBuild(options = {}) {
 		safeSources &&
 		!watch.autoRefresh &&
 		typeof options.extraCss !== 'function' &&
-		Object.keys(options).every((key) => ['root', 'wordpressVersion', 'publicPrefix', 'watch', 'extraCss', 'scanExclusions'].includes(key)) &&
+		Object.keys(options).every((key) => ['root', 'wordpressVersion', 'publicPrefix', 'watch', 'extraCss', 'scanExclusions', 'adminScanFiles'].includes(key)) &&
 		Object.keys(watch).every((key) => ['hotUpdates', 'debounce', 'sources', 'autoRefresh'].includes(key));
 	const hotKey = `eightshift:hot:${publicPath}`;
 	let hot;
@@ -528,7 +531,7 @@ export function defineThemeBuild(options = {}) {
 		const browserEligible =
 			watchSession &&
 			!sourcemaps &&
-			Object.keys(options).every((key) => ['root', 'wordpressVersion', 'publicPrefix', 'watch', 'extraCss', 'scanExclusions'].includes(key)) &&
+			Object.keys(options).every((key) => ['root', 'wordpressVersion', 'publicPrefix', 'watch', 'extraCss', 'scanExclusions', 'adminScanFiles'].includes(key)) &&
 			typeof options.extraCss !== 'function' &&
 			Object.keys(watch).every((key) => ['debounce', 'hotUpdates', 'autoRefresh'].includes(key));
 		const browserBundles = browserEligible
@@ -575,7 +578,7 @@ export function defineThemeBuild(options = {}) {
 					for (const surface of ['frontend', 'editor', 'admin']) {
 						const name = surface === 'admin' ? 'applicationAdmin' : `applicationBlocks${surface === 'frontend' ? 'Frontend' : 'Editor'}`;
 
-						const files = await eightshiftCssEntries({ projectDir: root, surface, responsiveFile: generated[surface], additionalScanExclusions: options.scanExclusions });
+						const files = await eightshiftCssEntries({ projectDir: root, surface, responsiveFile: generated[surface], additionalScanExclusions: options.scanExclusions, adminScanFiles: options.adminScanFiles });
 
 						if (hot?.enabled) {
 							for (const entry of files) {
