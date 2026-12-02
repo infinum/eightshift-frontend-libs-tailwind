@@ -11,6 +11,7 @@ This projects adheres to [Semantic Versioning](https://semver.org/) and [Keep a 
 ### Added
 
 - `BlockInserter` accepts `inserterProps` to forward and override Gutenberg inserter props.
+- `defineThemeBuild` accepts `adminScanFiles` to opt selected admin stylesheets into Tailwind source scanning. Unlisted stylesheets keep their existing behavior.
 
 ### Changed
 
