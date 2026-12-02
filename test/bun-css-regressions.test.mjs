@@ -59,7 +59,7 @@ async function checkTheme(root) {
 	await write(join(root, 'node_modules/@wordpress/data/fallback.css'), '.wordpress-fallback { color: red; }');
 	await write(join(root, 'src/frontend.js'), [
 		'import "@fixture/library/styles?revision=2#theme";',
-		'import "@eightshift/ui-components/styles-no-fonts";',
+		'import "@eightshift/ui-components/styles";',
 		'import "@design";',
 		'import styles, { badge } from "@fixture/library/module";',
 		'import { value } from "@fixture/library/js";',
@@ -185,7 +185,7 @@ async function checkResolution(root) {
 		name: 'virtual-entry',
 		setup(builder) {
 			builder.onResolve({ filter: /^virtual-entry$/ }, () => ({ path: 'virtual-entry', namespace: 'virtual-entry' }));
-			builder.onLoad({ filter: /.*/, namespace: 'virtual-entry' }, () => ({ contents: 'import "@eightshift/ui-components/styles-no-fonts";', loader: 'js', resolveDir: root }));
+			builder.onLoad({ filter: /.*/, namespace: 'virtual-entry' }, () => ({ contents: 'import "@eightshift/ui-components/styles";', loader: 'js', resolveDir: root }));
 		},
 	};
 	const virtualBuild = await Bun.build({ entrypoints: ['virtual-entry'], outdir: join(outdir, 'frontend'), target: 'browser', write: false, plugins: [virtual, plugin()] });

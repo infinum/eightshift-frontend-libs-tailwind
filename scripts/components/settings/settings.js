@@ -2,7 +2,7 @@
 
 import { Toaster } from 'sonner';
 import { __ } from '@wordpress/i18n';
-import { Button, OptionsPanelHeader } from '@eightshift/ui-components';
+import { Button, PageHeader } from '@eightshift/ui-components';
 import { save } from '@eightshift/ui-components/icons';
 import { createContext } from '@wordpress/element';
 import { useThemeOptions } from './use-theme-options';
@@ -16,7 +16,7 @@ export const ThemeOptionsPage = ({ title = __('Theme options', 'eightshift-front
 	return (
 		<>
 			<EsThemeOptionsContext.Provider value={themeOptions}>
-				<OptionsPanelHeader
+				<PageHeader
 					title={title}
 					actions={
 						<Button

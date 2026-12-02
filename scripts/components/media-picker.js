@@ -44,9 +44,8 @@ export const MediaPicker = (props) => {
 	}
 
 	return (
-		<FilePickerShell
+		<FilePickerShell.Image
 			url={imageUrl}
-			type='image'
 			noUrlContent={
 				<>
 					<MediaButton
@@ -65,11 +64,8 @@ export const MediaPicker = (props) => {
 			className={className}
 		>
 			{({ isDark, isTransparent }) => {
-				let buttonType = 'default';
-
-				if (!isTransparent) {
-					buttonType = isDark ? 'glass' : 'glassDark';
-				}
+				const PreviewButton = isTransparent ? Button : Button.Glass;
+				const appearance = isTransparent ? {} : { tone: isDark ? 'light' : 'dark' };
 
 				return (
 					<>
@@ -78,23 +74,24 @@ export const MediaPicker = (props) => {
 							onChange={onChange}
 							currentId={imageId}
 							allowedTypes={allowedTypes}
+							buttonComponent={PreviewButton}
 							buttonProps={{
-								type: buttonType,
+								...appearance,
 								className: 'es:grow',
 							}}
 						/>
 
-						<Button
+						<PreviewButton
 							onPress={() => onChange({ id: undefined, url: undefined })}
 							className='es:grow'
-							type={buttonType}
+							{...appearance}
 							hidden={noDelete}
 						>
 							{__('Remove', 'eightshift-frontend-libs-tailwind')}
-						</Button>
+						</PreviewButton>
 					</>
 				);
 			}}
-		</FilePickerShell>
+		</FilePickerShell.Image>
 	);
 };
