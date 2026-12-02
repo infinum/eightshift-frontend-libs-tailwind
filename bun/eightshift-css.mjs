@@ -20,6 +20,7 @@ export async function eightshiftCssEntries({
 	groups = surface === 'admin' ? ['components', 'custom'] : ['components', 'custom', 'wrapper'],
 	scanExclusions = ['.bun-pilot/**', 'es-tw-*-classes.txt'],
 	additionalScanExclusions = [],
+	adminScanFiles = [],
 	responsiveSource = `@source './es-tw-${surface}-classes.txt';`,
 } = {}) {
 	if (!projectDir || !['frontend', 'editor', 'admin'].includes(surface)) {
@@ -36,7 +37,9 @@ export async function eightshiftCssEntries({
 	}
 
 	if (surface === 'admin') {
-		return [applicationFile, ...styles];
+		const scanFiles = new Set(adminScanFiles.map((file) => resolve(root, file)));
+
+		return [applicationFile, ...styles].map((file) => (scanFiles.has(resolve(root, file)) ? { file, scan: true, sources: [...scanExclusions, ...additionalScanExclusions].map((pattern) => ({ pattern, negated: true })) } : file));
 	}
 
 	if (!responsiveFile) {

@@ -1,6 +1,26 @@
+import { useEffect, useState } from '@wordpress/element';
 import { dispatch } from '@wordpress/data';
 import { InspectorControls, BlockControls } from '@wordpress/block-editor';
 import { PortalProvider } from '@eightshift/ui-components';
+
+const portalRoots = new WeakMap();
+
+const getPortalRoot = (body) => {
+	if (!body) {
+		return undefined;
+	}
+
+	let root = portalRoots.get(body);
+
+	if (!root || root.parentNode !== body) {
+		root = body.ownerDocument.createElement('div');
+		root.className = 'es:css-reset';
+		body.appendChild(root);
+		portalRoots.set(body, root);
+	}
+
+	return root;
+};
 
 /**
  * Given a block's client ID and an attribute key, locks post saving in Gutenberg.
@@ -105,52 +125,40 @@ export const lockIfUndefined = (blockClientId, attributeKey, value) => {
  *
  */
 export const GutenbergBlock = (props) => {
-	const {
-		options: OptionsComponent,
-		toolbar: ToolbarComponent,
-		editor: EditorComponent,
-		toolbarPortalElement = document.querySelector('.block-editor-iframe__scale-container > iframe')?.contentWindow?.document?.body,
-		editorPortalElement = document.querySelector('.block-editor-iframe__scale-container > iframe')?.contentWindow?.document?.body,
-		optionsPortalElement = document?.body,
-	} = props;
+	const { options: OptionsComponent, toolbar: ToolbarComponent, editor: EditorComponent, toolbarPortalElement: toolbarPortalOverride, editorPortalElement: editorPortalOverride, optionsPortalElement: optionsPortalOverride } = props;
+
+	const iframeBody = document.querySelector('.block-editor-iframe__scale-container > iframe')?.contentDocument?.body;
+	const optionsBody = OptionsComponent && optionsPortalOverride === undefined ? document.body : undefined;
+	const canvasBody = (ToolbarComponent && toolbarPortalOverride === undefined) || (EditorComponent && editorPortalOverride === undefined) ? iframeBody : undefined;
+	const [portalTargets, setPortalTargets] = useState({});
+
+	useEffect(() => {
+		setPortalTargets({ options: getPortalRoot(optionsBody), canvas: getPortalRoot(canvasBody) });
+	}, [optionsBody, canvasBody]);
+
+	const { optionsPortalElement = portalTargets.options, toolbarPortalElement = portalTargets.canvas, editorPortalElement = portalTargets.canvas } = props;
+	const options = OptionsComponent && (
+		<InspectorControls>
+			<div className='es:css-reset'>
+				<OptionsComponent {...props} />
+			</div>
+		</InspectorControls>
+	);
+	const toolbar = ToolbarComponent && (
+		<BlockControls>
+			<ToolbarComponent {...props} />
+		</BlockControls>
+	);
+	const editor = EditorComponent && <EditorComponent {...props} />;
 
 	return (
 		<>
-			{OptionsComponent && optionsPortalElement && (
-				<PortalProvider portalElement={optionsPortalElement}>
-					<InspectorControls>
-						<OptionsComponent {...props} />
-					</InspectorControls>
-				</PortalProvider>
-			)}
-
-			{OptionsComponent && !optionsPortalElement && (
-				<InspectorControls>
-					<OptionsComponent {...props} />
-				</InspectorControls>
-			)}
-
-			{ToolbarComponent && toolbarPortalElement && (
-				<PortalProvider portalElement={toolbarPortalElement}>
-					<BlockControls>
-						<ToolbarComponent {...props} />
-					</BlockControls>
-				</PortalProvider>
-			)}
-
-			{ToolbarComponent && !toolbarPortalElement && (
-				<BlockControls>
-					<ToolbarComponent {...props} />
-				</BlockControls>
-			)}
-
-			{EditorComponent && editorPortalElement && (
-				<PortalProvider portalElement={editorPortalElement}>
-					<EditorComponent {...props} />
-				</PortalProvider>
-			)}
-
-			{EditorComponent && !editorPortalElement && <EditorComponent {...props} />}
+			{options && optionsPortalOverride !== false && <PortalProvider portalElement={optionsPortalElement || undefined}>{options}</PortalProvider>}
+			{optionsPortalOverride === false && options}
+			{toolbar && toolbarPortalOverride !== false && <PortalProvider portalElement={toolbarPortalElement || undefined}>{toolbar}</PortalProvider>}
+			{toolbarPortalOverride === false && toolbar}
+			{editor && editorPortalOverride !== false && <PortalProvider portalElement={editorPortalElement || undefined}>{editor}</PortalProvider>}
+			{editorPortalOverride === false && editor}
 		</>
 	);
 };

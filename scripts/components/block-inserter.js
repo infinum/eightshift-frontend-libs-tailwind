@@ -12,11 +12,11 @@ import { clsx } from '@eightshift/ui-components/utilities';
  * @param {Object} props - Component props.
  * @param {string} props.clientId - Client ID of the block in which the inserter belongs.
  * @param {boolean|string|JSX.Element} [props.label] - Label of the inserter.
- * @param {boolean} [props.small] - If `true`, the button's size is reduced, perfect for added visual separation in hierarchical InnerBlocks.
  * @param {string} [props.className] - Additional classes to add to the control base.
  * @param {boolean} [props.prioritizePatterns] - Whether to show patterns before blocks in the inserter.
  * @param {boolean} [props.alwaysVisible=false] - If `true`, the inserter is always visible, regardless of whether the block is selected.
  * @param {boolean} [props.hidden] - If `true`, the component is not rendered.
+ * @param {Object} [props.inserterProps] - Props forwarded to Gutenberg's Inserter, overriding its defaults.
  *
  * @returns {JSX.Element} The BlockInserter component.
  *
@@ -26,7 +26,7 @@ import { clsx } from '@eightshift/ui-components/utilities';
  * @preserve
  */
 export const BlockInserter = (props) => {
-	const { clientId, label, small = false, className, prioritizePatterns = false, alwaysVisible = false, hidden } = props;
+	const { clientId, label, className, prioritizePatterns = false, alwaysVisible = false, hidden, inserterProps } = props;
 
 	const currentBlockClientId = useSuspenseSelect((select) => select('core/block-editor')?.getSelectedBlockClientId());
 
@@ -59,13 +59,13 @@ export const BlockInserter = (props) => {
 						onPress={onToggle}
 						disabled={disabled}
 						icon={add}
-						size={small ? 'small' : 'default'}
 						className={clsx(className, 'es:font-sans')}
 					>
 						{labelText}
 					</Button>
 				);
 			}}
+			{...inserterProps}
 		/>
 	);
 };
