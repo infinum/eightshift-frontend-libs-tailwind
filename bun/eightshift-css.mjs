@@ -38,6 +38,7 @@ export async function eightshiftCssEntries({
 
 	if (surface === 'admin') {
 		const scanFiles = new Set(adminScanFiles.map((file) => resolve(root, file)));
+
 		return [applicationFile, ...styles].map((file) => (scanFiles.has(resolve(root, file)) ? { file, scan: true, sources: [...scanExclusions, ...additionalScanExclusions].map((pattern) => ({ pattern, negated: true })) } : file));
 	}
 

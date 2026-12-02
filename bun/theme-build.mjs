@@ -69,6 +69,7 @@ export function defineThemeBuild(options = {}) {
 	if (options.adminScanFiles !== undefined && (!Array.isArray(options.adminScanFiles) || options.adminScanFiles.some((file) => typeof file !== 'string' || !file.trim()))) {
 		throw new TypeError('adminScanFiles must be an array of non-empty stylesheet paths');
 	}
+
 	if (options.scanExclusions !== undefined && (!Array.isArray(options.scanExclusions) || options.scanExclusions.some((pattern) => typeof pattern !== 'string' || !pattern.trim()))) {
 		throw new TypeError('scanExclusions must be an array of non-empty glob strings');
 	}
