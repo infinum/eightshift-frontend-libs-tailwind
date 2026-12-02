@@ -144,33 +144,21 @@ export const GutenbergBlock = (props) => {
 			</div>
 		</InspectorControls>
 	);
+	const toolbar = ToolbarComponent && (
+		<BlockControls>
+			<ToolbarComponent {...props} />
+		</BlockControls>
+	);
+	const editor = EditorComponent && <EditorComponent {...props} />;
 
 	return (
 		<>
-			{options && optionsPortalElement && <PortalProvider portalElement={optionsPortalElement}>{options}</PortalProvider>}
-			{options && !optionsPortalElement && options}
-
-			{ToolbarComponent && toolbarPortalElement && (
-				<PortalProvider portalElement={toolbarPortalElement}>
-					<BlockControls>
-						<ToolbarComponent {...props} />
-					</BlockControls>
-				</PortalProvider>
-			)}
-
-			{ToolbarComponent && !toolbarPortalElement && (
-				<BlockControls>
-					<ToolbarComponent {...props} />
-				</BlockControls>
-			)}
-
-			{EditorComponent && editorPortalElement && (
-				<PortalProvider portalElement={editorPortalElement}>
-					<EditorComponent {...props} />
-				</PortalProvider>
-			)}
-
-			{EditorComponent && !editorPortalElement && <EditorComponent {...props} />}
+			{options && optionsPortalOverride !== false && <PortalProvider portalElement={optionsPortalElement || undefined}>{options}</PortalProvider>}
+			{optionsPortalOverride === false && options}
+			{toolbar && toolbarPortalOverride !== false && <PortalProvider portalElement={toolbarPortalElement || undefined}>{toolbar}</PortalProvider>}
+			{toolbarPortalOverride === false && toolbar}
+			{editor && editorPortalOverride !== false && <PortalProvider portalElement={editorPortalElement || undefined}>{editor}</PortalProvider>}
+			{editorPortalOverride === false && editor}
 		</>
 	);
 };
