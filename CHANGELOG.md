@@ -8,9 +8,13 @@ This projects adheres to [Semantic Versioning](https://semver.org/) and [Keep a 
 
 ## [5.0.2]
 
+### Changed
+
+- Updated build and lint dependencies, including Tailwind CSS 4.3.5 and Stylelint 18. Resolved conflicting opening brace rules in the shared Stylelint config.
+
 ### Security
 
-- Required `glob` 14.0.6 or later within 14.x to limit brace expansion in `ignore` patterns.
+- Updated `glob` to 15.0.3 to limit brace expansion in `ignore` patterns.
 
 ## [5.0.1]
 

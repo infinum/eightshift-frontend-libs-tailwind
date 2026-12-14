@@ -22,7 +22,7 @@ module.exports = {
 
 		'@stylistic/block-opening-brace-newline-after': 'always',
 		'@stylistic/block-opening-brace-newline-before': 'always-single-line',
-		'@stylistic/block-opening-brace-space-before': 'always',
+		'@stylistic/block-opening-brace-space-before': 'always-multi-line',
 
 		'@stylistic/declaration-block-semicolon-newline-after': 'always',
 		'@stylistic/declaration-block-semicolon-newline-before': 'never-multi-line',
