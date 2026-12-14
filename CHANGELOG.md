@@ -6,6 +6,12 @@ This projects adheres to [Semantic Versioning](https://semver.org/) and [Keep a 
 
 ---
 
+## [5.0.2]
+
+### Security
+
+- Required `glob` 14.0.6 or later within 14.x to limit brace expansion in `ignore` patterns.
+
 ## [5.0.1]
 
 ### Added
@@ -500,6 +506,7 @@ Co-authored with @piqusy
 
 - Initial release.
 
+[5.0.2]: https://github.com/infinum/eightshift-frontend-libs-tailwind/compare/5.0.1...5.0.2
 [5.0.1]: https://github.com/infinum/eightshift-frontend-libs-tailwind/compare/5.0.0...5.0.1
 [5.0.0]: https://github.com/infinum/eightshift-frontend-libs-tailwind/compare/4.1.0...5.0.0
 [4.1.0]: https://github.com/infinum/eightshift-frontend-libs-tailwind/compare/4.0.2...4.1.0

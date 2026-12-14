@@ -1,6 +1,6 @@
 {
 	"name": "@eightshift/frontend-libs-tailwind",
-	"version": "5.0.1",
+	"version": "5.0.2",
 	"description": "A framework for creating modern Gutenberg themes with styling provided by Tailwind CSS.",
 	"author": {
 		"name": "Eightshift team",
@@ -54,7 +54,7 @@
 		"eslint-plugin-react": "^7.37.5",
 		"eslint-plugin-react-hooks": "^7.1.1",
 		"eslint-plugin-unused-imports": "^4.4.1",
-		"glob": "^13.0.6",
+		"glob": "^14.0.6",
 		"globals": "^17.13.0",
 		"lightningcss": "^1.33.0",
 		"oxlint": "^1.89.0",
