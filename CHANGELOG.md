@@ -6,6 +6,16 @@ This projects adheres to [Semantic Versioning](https://semver.org/) and [Keep a 
 
 ---
 
+## [5.0.2]
+
+### Changed
+
+- Updated build and lint dependencies, including Tailwind CSS 4.3.5 and Stylelint 18. Resolved conflicting opening brace rules in the shared Stylelint config.
+
+### Security
+
+- Updated `glob` to 15.0.3 to limit brace expansion in `ignore` patterns.
+
 ## [5.0.1]
 
 ### Added
@@ -500,6 +510,7 @@ Co-authored with @piqusy
 
 - Initial release.
 
+[5.0.2]: https://github.com/infinum/eightshift-frontend-libs-tailwind/compare/5.0.1...5.0.2
 [5.0.1]: https://github.com/infinum/eightshift-frontend-libs-tailwind/compare/5.0.0...5.0.1
 [5.0.0]: https://github.com/infinum/eightshift-frontend-libs-tailwind/compare/4.1.0...5.0.0
 [4.1.0]: https://github.com/infinum/eightshift-frontend-libs-tailwind/compare/4.0.2...4.1.0
