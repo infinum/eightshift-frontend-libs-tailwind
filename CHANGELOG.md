@@ -6,6 +6,12 @@ This projects adheres to [Semantic Versioning](https://semver.org/) and [Keep a 
 
 ---
 
+## [5.0.3]
+
+### Fixed
+
+- Fixed the selection and upload buttons in empty file and media pickers so they fill the available width.
+
 ## [5.0.2]
 
 ### Changed
@@ -510,6 +516,7 @@ Co-authored with @piqusy
 
 - Initial release.
 
+[5.0.3]: https://github.com/infinum/eightshift-frontend-libs-tailwind/compare/5.0.2...5.0.3
 [5.0.2]: https://github.com/infinum/eightshift-frontend-libs-tailwind/compare/5.0.1...5.0.2
 [5.0.1]: https://github.com/infinum/eightshift-frontend-libs-tailwind/compare/5.0.0...5.0.1
 [5.0.0]: https://github.com/infinum/eightshift-frontend-libs-tailwind/compare/4.1.0...5.0.0

@@ -51,9 +51,11 @@ export const MediaPicker = (props) => {
 					<MediaButton
 						onChange={onChange}
 						allowedTypes={allowedTypes}
+						buttonProps={{ className: 'es:w-full' }}
 					/>
 
 					<MediaButton
+						buttonProps={{ className: 'es:w-full' }}
 						onChange={onChange}
 						type='upload'
 						allowedTypes={allowedTypes}

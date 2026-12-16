@@ -197,10 +197,14 @@ export const FileSelector = (props) => {
 			url={fileName}
 			noUrlContent={
 				<>
-					<ManageFileButton {...commonManageFileButtonProps} />
+					<ManageFileButton
+						{...commonManageFileButtonProps}
+						buttonProps={{ className: 'es:w-full' }}
+					/>
 
 					<ManageFileButton
 						{...commonManageFileButtonProps}
+						buttonProps={{ className: 'es:w-full' }}
 						type='upload'
 						hidden={noUpload}
 					/>
